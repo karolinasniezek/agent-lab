@@ -14,13 +14,31 @@ jobs:
     environment:
       name: production
 
+    env:
+      APP_NAME: ${{ vars.APP_NAME }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Simulate deployment
+      - name: Show deployment configuration
         run: |
-          echo "Starting Mini Twitter deployment..."
+          echo "Application: $APP_NAME"
           echo "Environment: production"
           echo "Branch: $GITHUB_REF_NAME"
+
+      - name: Validate deployment secret
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$DEPLOY_TOKEN" ]; then
+            echo "Deployment token is missing"
+            exit 1
+          fi
+
+          echo "Deployment token is configured"
+
+      - name: Simulate deployment
+        run: |
+          echo "Deploying $APP_NAME..."
           echo "Deployment completed successfully."
