@@ -54,6 +54,26 @@ test("Mini Twitter API", async (t) => {
     postId = data.id;
   });
 
+  await t.test("GET /api/posts/:id returns an existing post", async () => {
+    const response = await fetch(`${baseUrl}/api/posts/${postId}`);
+
+    const data = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(data.id, postId);
+    assert.equal(data.text, "Hello from Mini Twitter!");
+    assert.equal(data.likes, 0);
+  });
+
+  await t.test("GET /api/posts/:id returns 404 for unknown post", async () => {
+    const response = await fetch(`${baseUrl}/api/posts/999999`);
+
+    const data = await response.json();
+
+    assert.equal(response.status, 404);
+    assert.equal(data.error, "Post not found");
+  });
+
   await t.test("POST /api/posts rejects empty text", async () => {
     const response = await fetch(`${baseUrl}/api/posts`, {
       method: "POST",
