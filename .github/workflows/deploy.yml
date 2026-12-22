@@ -1,0 +1,26 @@
+name: Mini Twitter Deployment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+
+    environment:
+      name: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Simulate deployment
+        run: |
+          echo "Starting Mini Twitter deployment..."
+          echo "Environment: production"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Deployment completed successfully."
