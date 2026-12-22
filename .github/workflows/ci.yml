@@ -27,7 +27,18 @@ jobs:
           node-version: "26.x"
 
       - name: Run API tests
-        run: npm test
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test-results.txt
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-test-report
+          path: test-results.txt
+          retention-days: 7
+          if-no-files-found: warn
 
   lint:
     name: Syntax Check
