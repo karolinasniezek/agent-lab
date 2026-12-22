@@ -113,6 +113,89 @@ test("Mini Twitter API", async (t) => {
     assert.equal(data.likes, 1);
   });
 
+  await t.test("PATCH /api/posts/:id updates only the text", async () => {
+    const original = await (await fetch(`${baseUrl}/api/posts/${postId}`)).json();
+    const response = await fetch(`${baseUrl}/api/posts/${postId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        text: "  Edited post  ",
+        id: 999,
+        likes: 999,
+        createdAt: "changed",
+      }),
+    });
+
+    const data = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(data, { ...original, text: "Edited post" });
+    assert.deepEqual(
+      await (await fetch(`${baseUrl}/api/posts/${postId}`)).json(),
+      data,
+    );
+    assert.deepEqual(await (await fetch(`${baseUrl}/api/posts`)).json(), [data]);
+  });
+
+  await t.test("PATCH /api/posts/:id accepts 280 characters", async () => {
+    const response = await fetch(`${baseUrl}/api/posts/${postId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: "x".repeat(280) }),
+    });
+
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).text, "x".repeat(280));
+  });
+
+  await t.test("PATCH /api/posts/:id returns 404 for unknown post", async () => {
+    const response = await fetch(`${baseUrl}/api/posts/999999`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: "Edited post" }),
+    });
+
+    assert.equal(response.status, 404);
+    assert.equal((await response.json()).error, "Post not found");
+  });
+
+  await t.test("PATCH /api/posts/:id rejects invalid input", async () => {
+    const original = await (await fetch(`${baseUrl}/api/posts/${postId}`)).json();
+    const bodies = [
+      "{}",
+      "null",
+      JSON.stringify({ text: null }),
+      JSON.stringify({ text: 123 }),
+      JSON.stringify({ text: "" }),
+      JSON.stringify({ text: "   " }),
+      JSON.stringify({ text: "x".repeat(281) }),
+      '{"text":',
+    ];
+
+    for (const body of bodies) {
+      const response = await fetch(`${baseUrl}/api/posts/${postId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body,
+      });
+
+      assert.equal(response.status, 400, `Unexpected status for ${body}`);
+    }
+
+    assert.deepEqual(
+      await (await fetch(`${baseUrl}/api/posts/${postId}`)).json(),
+      original,
+    );
+  });
+
   await t.test("DELETE /api/posts/:id removes a post", async () => {
     const response = await fetch(`${baseUrl}/api/posts/${postId}`, {
       method: "DELETE",
