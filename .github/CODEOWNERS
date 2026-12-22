@@ -1,0 +1,15 @@
+# Default owner for all files
+
+- @karolinasniezek
+
+# GitHub Actions workflows
+
+/.github/workflows/ @karolinasniezek
+
+# Application source code
+
+/src/ @karolinasniezek
+
+# Automated tests
+
+/tests/ @karolinasniezek
