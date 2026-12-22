@@ -34,6 +34,41 @@ export function createServer() {
       return send(200, post);
     }
 
+    if (req.method === "PATCH" && getPostMatch) {
+      const post = posts.find((p) => p.id === Number(getPostMatch[1]));
+
+      if (!post) {
+        return send(404, { error: "Post not found" });
+      }
+
+      let body = "";
+
+      for await (const chunk of req) {
+        body += chunk;
+      }
+
+      let data;
+
+      try {
+        data = JSON.parse(body);
+      } catch {
+        return send(400, { error: "Invalid JSON" });
+      }
+
+      if (
+        typeof data?.text !== "string" ||
+        !data.text.trim() ||
+        data.text.length > 280
+      ) {
+        return send(400, {
+          error: "Post must contain 1-280 characters",
+        });
+      }
+
+      post.text = data.text.trim();
+      return send(200, post);
+    }
+
     if (req.method === "POST" && req.url === "/api/posts") {
       let body = "";
 
