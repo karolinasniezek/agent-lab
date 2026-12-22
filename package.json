@@ -1,0 +1,12 @@
+{
+  "name": "mini-twitter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mini Twitter app Agentic AI learning",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "lint": "node --check src/server.js"
+  }
+}
