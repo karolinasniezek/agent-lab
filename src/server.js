@@ -20,6 +20,20 @@ export function createServer() {
       return send(200, posts);
     }
 
+    const getPostMatch = req.url?.match(/^\/api\/posts\/(\d+)$/);
+
+    if (req.method === "GET" && getPostMatch) {
+      const postId = Number(getPostMatch[1]);
+
+      const post = posts.find((p) => p.id === postId);
+
+      if (!post) {
+        return send(404, { error: "Post not found" });
+      }
+
+      return send(200, post);
+    }
+
     if (req.method === "POST" && req.url === "/api/posts") {
       let body = "";
 
