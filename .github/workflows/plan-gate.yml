@@ -1,0 +1,48 @@
+name: Plan Gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  require-plan:
+    name: Require Plan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate PR plan
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import sys
+
+          body = os.environ.get("PR_BODY", "")
+
+          required_sections = [
+              "## Goal",
+              "## Scope",
+              "## Success Criteria",
+              "## Validation Evidence",
+              "## Risks",
+              "## Rollback",
+          ]
+
+          missing = [
+              section for section in required_sections
+              if section.lower() not in body.lower()
+          ]
+
+          if missing:
+              print("PR plan is missing required sections:")
+              for section in missing:
+                  print(f"- {section}")
+              sys.exit(1)
+
+          print("PR plan contains all required sections.")
+          PY
