@@ -1,0 +1,47 @@
+name: Workflow Outputs Lab
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Generate Plan
+    runs-on: ubuntu-latest
+
+    outputs:
+      test_command: ${{ steps.generate.outputs.test_command }}
+
+    steps:
+      - name: Generate validation plan
+        id: generate
+        run: |
+          echo "test_command=npm test" >> "$GITHUB_OUTPUT"
+          echo "Validation plan generated."
+
+  validate:
+    name: Validate Plan
+    needs: plan
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "26.x"
+
+      - name: Show validation plan
+        env:
+          TEST_COMMAND: ${{ needs.plan.outputs.test_command }}
+        run: |
+          echo "Planned command: $TEST_COMMAND"
+
+      - name: Run API tests
+        run: ${{ needs.plan.outputs.test_command }}
